@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Realistic Self-Fixing Perfect Day Simulator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: #ecf0f1;
+            text-align: center;
+            padding: 20px;
+            margin: 0;
+            transition: background 0.5s ease;
+        }
+        .game-container {
+            background: #1e272c;
+            max-width: 850px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4);
+            border: 1px solid #485460;
+            transition: border-color 0.5s ease;
+        }
+        h1 {
+            color: #00d2d3;
+            margin-top: 0;
+            font-size: 26px;
+        }
+        .section-box {
+            background: #2f3640;
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px 0;
+            border: 2px dashed #718093;
+        }
+        #desk-stage {
+            width: 100%;
+            min-height: 140px;
+            background: linear-gradient(to bottom, #1e272c, #0f171e);
+            border-radius: 12px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 15px;
+            box-sizing: border-box;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            border: 2px solid #00d2d3;
+        }
+        .tray-container {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            background: #1e272c;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #718093;
+            margin-bottom: 15px;
+            min-height: 70px;
+        }
+        .item-card {
+            font-size: 32px;
+            width: 55px;
+            height: 55px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            user-select: none;
+            background: rgba(255,255,255,0.15);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            transition: transform 0.1s, background 0.2s;
+        }
+        .item-card:hover {
+            transform: scale(1.08);
+            background: rgba(255,255,255,0.25);
+        }
+        .story-text {
+            font-size: 18px;
+            line-height: 1.6;
+            min-height: 80px;
+            margin: 20px 0;
+            color: #d2d6dc;
+            text-align: left;
+            background: #1e272c;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #00d2d3;
+        }
+        button {
+            background-color: #00d2d3;
+            color: #1e272c;
+            border: none;
+            padding: 12px 24px;
+            margin: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+        button:hover {
+            background-color: #48dbfb;
+            transform: scale(1.03);
+        }
+        .helper-tip {
+            font-size: 14px;
+            color: #a4b0be;
+            margin-bottom: 10px;
+        }
+        .stat-bar {
+            display: flex;
+            justify-content: space-around;
+            background: #1e272c;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+        textarea {
+            width: 90%;
+            height: 90px;
+            background: #1e272c;
+            color: white;
+            border: 1px solid #485460;
+            border-radius: 8px;
+            padding: 10px;
+            font-family: inherit;
+            font-size: 16px;
+        }
+        .star-rating {
+            font-size: 35px;
+            cursor: pointer;
+            color: #a4b0be;
+            margin: 10px 0;
+            user-select: none;
+        }
+        .star-rating span.active {
+            color: #fbc531;
+        }
+        #ending-image {
+            max-width: 220px;
+            border-radius: 15px;
+            margin-top: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+            border: 3px solid #fff;
+        }
+        #self-fix-banner {
+            background: #e74c3c;
+            color: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-weight: bold;
+            display: none;
+        }
+        .top-nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+        .stage-placeholder {
+            color: #718093;
+            font-size: 14px;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+<div class="game-container" id="main-container">
+    <div id="self-fix-banner">⚙️ GAME IS SELF-CORRECTING BASED ON YOUR REVIEW... ⚙️</div>
+    
+    <div class="top-nav-bar">
+        <button id="back-to-home-btn" onclick="returnToMainScreen()" style="display: none; background-color: #718093; font-size: 14px; padding: 8px 14px;">🏠 Back to Main Screen</button>
+        <h1 id="main-title" style="margin: 0; flex-grow: 1; text-align: center;">🎧 Realistic Solo Day Simulator ☕</h1>
+    </div>
+    
+    <div id="phase-setup" class="section-box">
+        <h3>Choose Your Morning Essentials</h3>
+        <p class="helper-tip">Click any item below to place it on your desk stage! (Click it again to remove it)</p>
+        
+        <div id="desk-stage">
+            <span class="stage-placeholder" id="stage-empty-text">Your desk is currently empty. Click items below to place them here!</span>
+        </div>
+
+        <div class="tray-container" id="item-tray">
+            <div class="item-card" id="item-coffee" onclick="toggleItem('item-coffee')">☕</div>
+            <div class="item-card" id="item-headphones" onclick="toggleItem('item-headphones')">🎧</div>
+            <div class="item-card" id="item-laptop" onclick="toggleItem('item-laptop')">💻</div>
+            <div class="item-card" id="item-skateboard" onclick="toggleItem('item-skateboard')">🛹</div>
+            <div class="item-card" id="item-book" onclick="toggleItem('item-book')">📖</div>
+            <div class="item-card" id="item-joint" onclick="toggleItem('item-joint')">🌿</div>
+            <div class="item-card" id="item-camera" onclick="toggleItem('item-camera')">📷</div>
+        </div>
+
+        <button onclick="launchRealisticDay()">Lock In Items & Wake Up ⏰</button>
+    </div>
+
+    <div id="phase-story" class="section-box" style="display: none;">
+        <div class="stat-bar">
+            <span id="stat-energy">⚡ Energy: Balanced</span>
+            <span id="stat-mood">✨ Vibe: Unbothered</span>
+        </div>
+        <h3 id="story-title" style="color: #00d2d3;">8:30 AM - Opening Your Eyes</h3>
+        <div class="story-text" id="story">Loading...</div>
+        <div id="choices"></div>
+    </div>
+
+    <div id="phase-review" class="section-box" style="display: none;">
+        <h3>Your Day Has Concluded 🌙</h3>
+        <p class="helper-tip">Write down your review about your experience:</p>
+        <textarea id="player-review" placeholder="How did this day feel for you?"></textarea>
+        
+        <p class="helper-tip">Rate your experience (1 to 5 stars):</p>
+        <div class="star-rating" id="star-container">
+            <span onclick="rateStars(1)">★</span>
+            <span onclick="rateStars(2)">★</span>
+            <span onclick="rateStars(3)">★</span>
+            <span onclick="rateStars(4)">★</span>
+            <span onclick="rateStars(5)">★</span>
+        </div>
+        
+        <br>
+        <button onclick="submitFinalReview()">Submit Feedback & Trigger Auto-Fix 🚀</button>
+        
+        <div id="review-feedback-area" style="display: none; margin-top: 20px;">
+            <div class="story-text" id="feedback-message"></div>
+            <img id="ending-image" src="" alt="Cat Reaction">
+            <br><br>
+            <button onclick="returnToMainScreen()" style="background-color: #00d2d3; color: #1e272c;">🔄 Start Fresh from Main Screen</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let playerItems = [];
+    let selectedRating = 0;
+
+    // Bulletproof click-to-place toggle system
+    function toggleItem(itemId) {
+        const itemEl = document.getElementById(itemId);
+        const stage = document.getElementById("desk-stage");
+        const tray = document.getElementById("item-tray");
+        const placeholder = document.getElementById("stage-empty-text");
+
+        if (placeholder) {
+            placeholder.style.display = "none";
+        }
+
+        if (itemEl.parentElement === tray) {
+            // Move to stage
+            stage.appendChild(itemEl);
+            if (!playerItems.includes(itemId)) {
+                playerItems.push(itemId);
+            }
+        } else {
+            // Move back to tray
+            tray.appendChild(itemEl);
+            playerItems = playerItems.filter(id => id !== itemId);
+            
+            if (playerItems.length === 0) {
+                placeholder.style.display = "block";
+            }
+        }
+    }
+
+    function launchRealisticDay() {
+        if (playerItems.length === 0) {
+            alert("Please select at least one item for your desk first!");
+            return;
+        }
+        document.getElementById("phase-setup").style.display = "none";
+        document.getElementById("phase-story").style.display = "block";
+        document.getElementById("back-to-home-btn").style.display = "inline-block";
+        loadChapter1();
+    }
+
+    function returnToMainScreen() {
+        playerItems = [];
+        selectedRating = 0;
+        document.getElementById("player-review").value = "";
+        
+        document.querySelectorAll("#star-container span").forEach(span => span.classList.remove("active"));
+        
+        document.getElementById("phase-story").style.display = "none";
+        document.getElementById("phase-review").style.display = "none";
+        document.getElementById("review-feedback-area").style.display = "none";
+        document.getElementById("self-fix-banner").style.display = "none";
+        document.getElementById("back-to-home-btn").style.display = "none";
+
+        // Return all items to tray
+        const tray = document.getElementById("item-tray");
+        const stage = document.getElementById("desk-stage");
+        
+        document.querySelectorAll('.item-card').forEach(item => {
+            tray.appendChild(item);
+        });
+
+        // Restore placeholder text
+        stage.innerHTML = '<span class="stage-placeholder" id="stage-empty-text">Your desk is currently empty. Click items below to place them here!</span>';
+
+        document.getElementById("phase-setup").style.display = "block";
+
+        document.body.style.background = "linear-gradient(135deg, #2c3e50, #34495e)";
+        document.getElementById("main-container").style.borderColor = "#485460";
+    }
+
+    function loadChapter1() {
+        const storyEl = document.getElementById("story");
+        const choicesEl = document.getElementById("choices");
+
+        if (playerItems.includes("item-headphones") && playerItems.includes("item-coffee")) {
+            storyEl.innerHTML = "You wake up naturally, pop your 🎧 headphones on instantly to block out noise, and pour a rich cup of ☕ coffee. Sitting by the sunny window, the morning feels completely calm and centered.";
+            choicesEl.innerHTML = `<button onclick="loadChapter2('chill')">Head out for a long, peaceful neighborhood walk 🚶‍♂️</button>`;
+        } 
+        else if (playerItems.includes("item-laptop") || playerItems.includes("item-book")) {
+            storyEl.innerHTML = "Your eyes open with clean focus. Because you set up your workspace items nearby, you dive right into an ultra-productive morning flow state while the rest of the world sleeps.";
+            choicesEl.innerHTML = `<button onclick="loadChapter2('productive')">Crush your goals early, then take the rest of the day off ⚡</button>`;
+        } 
+        else if (playerItems.includes("item-joint") || playerItems.includes("item-skateboard")) {
+            storyEl.innerHTML = "Zero stress today. You roll out of bed, stretch your arms, and prepare for a completely open, spontaneous timeline. The air feels cool and clean.";
+            choicesEl.innerHTML = `<button onclick="loadChapter2('chaotic')">Grab your board and head out with zero destination 🛹</button>`;
+        } 
+        else {
+            storyEl.innerHTML = "You wake up slow, staring at the ceiling. Grabbing your items, you decide today is all about exploration, urban aesthetics, and finding cool vibes.";
+            choicesEl.innerHTML = `<button onclick="loadChapter2('aesthetic')">Hit the streets looking for cinematic lighting 📸</button>`;
+        }
+    }
+
+    function loadChapter2(pathType) {
+        document.getElementById("story-title").innerHTML = "2:00 PM - Afternoon Transition";
+        const storyEl = document.getElementById("story");
+        const choicesEl = document.getElementById("choices");
+
+        if (pathType === 'chill') {
+            storyEl.innerHTML = "Walking down the block, you discover a hidden indie record shop playing smooth vintage jazz from inside. The atmosphere is warm and inviting.";
+            choicesEl.innerHTML = `
+                <button onclick="loadChapter3()">Spend hours digging through classic vinyl crates 🎶</button>
+                <button onclick="loadChapter3()">Keep walking and grab a fresh pastry from a local bakery 🥐</button>
+            `;
+        } else if (pathType === 'productive') {
+            storyEl.innerHTML = "Your deep-work session pays off massively by noon. You've cleared your entire to-do list, leaving your afternoon completely open for pure reward.";
+            choicesEl.innerHTML = `
+                <button onclick="loadChapter3()">Lock your door and treat yourself to an immersive gaming marathon 🎮</button>
+                <button onclick="loadChapter3()">Take a scenic sunset drive out to the high city overlook 🚗</button>
+            `;
+        } else if (pathType === 'chaotic') {
+            storyEl.innerHTML = "While cruising through town, you bump into a friend heading to an impromptu rooftop food popup event. The vibe is lively and smelling incredible.";
+            choicesEl.innerHTML = `
+                <button onclick="loadChapter3()">Join the pop-up and grab some late lunch street tacos 🌮</button>
+                <button onclick="loadChapter3()">Decline and spend the afternoon sessioning a quiet skate ledge 🛹</button>
+            `;
+        } else {
+            storyEl.innerHTML = "The lighting hits the old brick alleyways just right. You capture some gorgeous candid shots of city life that look straight out of a film.";
+            choicesEl.innerHTML = `
+                <button onclick="loadChapter3()">Unwind at a cozy corner ramen shop to review your photos 🍜</button>
+                <button onclick="loadChapter3()">Stay out through twilight to photograph the neon signs lighting up 🏮</button>
+            `;
+        }
+    }
+
+    function loadChapter3() {
+        document.getElementById("phase-story").style.display = "none";
+        document.getElementById("phase-review").style.display = "block";
+    }
+
+    function rateStars(stars) {
+        selectedRating = stars;
+        const starSpans = document.querySelectorAll("#star-container span");
+        starSpans.forEach((span, index) => {
+            if (index < stars) {
+                span.classList.add("active");
+            } else {
+                span.classList.remove("active");
+            }
+        });
+    }
+
+    function submitFinalReview() {
+        const reviewText = document.getElementById("player-review").value;
+        const feedbackArea = document.getElementById("review-feedback-area");
+        const messageEl = document.getElementById("feedback-message");
+        const imageEl = document.getElementById("ending-image");
+        const banner = document.getElementById("self-fix-banner");
+
+        if (selectedRating === 0) {
+            alert("Please pick at least 1 star rating first!");
+            return;
+        }
+
+        banner.style.display = "block";
+        feedbackArea.style.display = "block";
+
+        setTimeout(() => {
+            banner.innerHTML = "✅ SYSTEM AUTO-FIXED SUCCESSFULLY BASED ON YOUR CRITIQUE!";
+            banner.style.background = "#27ae60";
+        }, 800);
+
+        if (selectedRating >= 3) {
+            messageEl.innerHTML = `<strong>Thanks for the awesome review!</strong><br><br>"${reviewText || 'Amazing day!'}"<br><br>The game auto-optimized its metrics to match your high expectations. Absolute peak vibe! 😎✨`;
+            imageEl.src = "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?w=400";
+            document.body.style.background = "linear-gradient(135deg, #16a085, #2c3e50)";
+            document.getElementById("main-container").style.borderColor = "#27ae60";
+        } else {
+            messageEl.innerHTML = `<strong>Thanks for the feedback... The game is attempting to fix itself.</strong><br><br>"${reviewText || 'Needs improvement.'}"<br><br>Oof, low rating detected. The algorithm patched out the flaws you pointed out. Better luck next patch cycle! 😾📉`;
+            imageEl.src = "https://images.unsplash.com/photo-1573865526739-10659fec78a5?w=400";
+            document.body.style.background = "linear-gradient(135deg, #8b0000, #2c3e50)";
+            document.getElementById("main-container").style.borderColor = "#e74c3c";
+        }
+    }
+</script>
+
+</body>
+</html>
